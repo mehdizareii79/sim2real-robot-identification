@@ -92,7 +92,7 @@ def parse_args() -> argparse.Namespace:
         nargs=2,
         type=float,
         metavar=("LOWER", "UPPER"),
-        default=(0.01, 3.0),
+        default=(0.005, 3.0),
         help="Bounds for each joint damping parameter.",
     )
     parser.add_argument(
@@ -100,7 +100,7 @@ def parse_args() -> argparse.Namespace:
         nargs=2,
         type=float,
         metavar=("LOWER", "UPPER"),
-        default=(0.01, 0.6),
+        default=(0.005, 0.6),
         help="Bounds for each joint armature parameter.",
     )
     parser.add_argument(
@@ -155,7 +155,7 @@ def parse_args() -> argparse.Namespace:
         nargs=2,
         type=float,
         metavar=("LOWER", "UPPER"),
-        default=(-0.01, 0.01),
+        default=(-0.02, 0.02),
         help="Additive bounds in metres around every nominal CoM component.",
     )
     parser.add_argument(

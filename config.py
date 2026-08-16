@@ -1,9 +1,21 @@
 import numpy as np
 
-robot = 'piper_l'  # 'aliengo', 'go1', 'go2', 'b2', 'hyqreal2', 'z1', 'piper_l', 'a2'
+robot = "fastaDog" # 'fastaDog' 'aliengo', 'go1', 'go2', 'b2', 'hyqreal2', 'z1', 'piper_l', 'a2'
 
 # ----------------------------------------------------------------------------------------------------------------
-if(robot == "aliengo"):
+
+if (robot == "fastaDog"):
+    Kp = np.array([20., 20., 20.,
+                   20., 20., 20.,
+                   20., 20., 20.,
+                   20., 20., 20.])
+
+    Kd = np.array([1.5, 1.5, 1.5,
+                   1.5, 1.5, 1.5,
+                   1.5, 1.5, 1.5,
+                   1.5, 1.5, 1.5])
+
+elif(robot == "aliengo"):
     Kp = np.array([25., 25., 25.,
                    25., 25., 25.,
                    25., 25., 25.,
