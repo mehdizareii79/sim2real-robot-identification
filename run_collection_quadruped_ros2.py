@@ -2,42 +2,23 @@
 
 # Authors:
 # Giulio Turrisi
-
 import os
 import sys
-import shlex
-import subprocess
 from pathlib import Path
-dir_path = os.path.dirname(os.path.realpath(__file__))
-sys.path.append(dir_path+"/mujoco/")
-sys.path.append(dir_path+"/../")
-sys.path.append(dir_path+"/../scripts/rsl_rl")
 
-
+# Setup paths so Python can find your local 'config' and 'mujoco' modules
 dir_path = Path(__file__).resolve().parent
-sys.path.append(str(dir_path / ".."))
+sys.path.append(str(dir_path))
 
-ros_ws = dir_path / "ros2_ws"
-setup_bash = ros_ws / "install" / "setup.bash"
-
-if not setup_bash.exists():
-    print("Building the msgs first...")
-    subprocess.run(["colcon", "build"], cwd=ros_ws, check=True)
-
-if os.environ.get("BASIC_LOCOMOTION_ROS2_SOURCED") != "1":
-    print("Sourcing ROS2 workspace and restarting script...")
-    cmd = (
-        f"source {shlex.quote(str(setup_bash))} && "
-        "export BASIC_LOCOMOTION_ROS2_SOURCED=1 && "
-        f"exec {shlex.quote(sys.executable)} "
-        + " ".join(shlex.quote(arg) for arg in [str(Path(__file__).resolve()), *sys.argv[1:]])
-    )
-    os.execv("/bin/bash", ["bash", "-c", cmd])
-
+# We rely on standard ROS 2 workflow:
+# Make sure you have run `source install/setup.bash` in your terminal before running this!
 
 import rclpy 
-from rclpy.node import Node 
-from dls2_interface.msg import BaseState, BlindState, Imu, TrajectoryGenerator
+from rclpy.node import Node
+
+from sensor_msgs.msg import JointState
+from custom_msgs.msg import MotorCommandArray
+from rclpy.qos import QoSProfile, ReliabilityPolicy, DurabilityPolicy, HistoryPolicy
 
 import time
 import numpy as np
@@ -60,8 +41,8 @@ os.system("renice -n -21 -p " + str(pid))
 os.system("echo -20 > /proc/" + str(pid) + "/autogroup")
 #for real time, launch it with chrt -r 99 python3 run_controller.py
 
-USE_MUJOCO_RENDER = False
-USE_MUJOCO_SIMULATION = False
+USE_MUJOCO_RENDER = True
+USE_MUJOCO_SIMULATION = True
 
 
 CONTROL_FREQ = config.frequency_collection # Hz 
@@ -71,8 +52,15 @@ class Data_Collection_Node(Node):
     def __init__(self):
         super().__init__('Data_Collection_Node')
         # Subscribers and Publishers
-        self.subscription_blind_state = self.create_subscription(BlindState,"/blind_state", self.get_blind_state_callback, 1)
-        self.publisher_trajectory_generator = self.create_publisher(TrajectoryGenerator,"/trajectory_generator", 1)
+        # Subscribers and Publishers
+        rt_qos_profile = QoSProfile(
+            reliability=ReliabilityPolicy.BEST_EFFORT,
+            durability=DurabilityPolicy.VOLATILE,
+            history=HistoryPolicy.KEEP_LAST,
+            depth=1
+        )
+        self.subscription_blind_state = self.create_subscription(JointState, "/quadruped/joint_states", self.joint_state_cb, rt_qos_profile)
+        self.publisher_control_data = self.create_publisher(MotorCommandArray, "/controllerCommand", rt_qos_profile)
         self.timer = self.create_timer(1.0/CONTROL_FREQ, self.compute_control)
 
 
@@ -153,10 +141,10 @@ class Data_Collection_Node(Node):
         thread_console.start()
 
 
-    def get_blind_state_callback(self, msg):
+    def joint_state_cb(self, msg):
         
-        self.joint_positions = np.array(msg.joints_position)
-        self.joint_velocities = np.array(msg.joints_velocity)
+        self.joint_positions = np.array(msg.position)
+        self.joint_velocities = np.array(msg.velocity)
 
         self.first_message_joints_arrived = True
 
@@ -481,16 +469,16 @@ class Data_Collection_Node(Node):
 
 
         # Publish the desired joint positions to the trajectory generator --------------------------------
-        trajectory_generator_msg = TrajectoryGenerator()
-        trajectory_generator_msg.timestamp = float(self.get_clock().now().nanoseconds)
-        trajectory_generator_msg.joints_position = np.array([desired_joint_pos[0], desired_joint_pos[1], desired_joint_pos[2], desired_joint_pos[3]]).flatten().tolist()
-        trajectory_generator_msg.joints_velocity = np.zeros(12).tolist()
-        trajectory_generator_msg.kp = Kp.tolist()
-        trajectory_generator_msg.kd = Kd.tolist()
-        self.publisher_trajectory_generator.publish(trajectory_generator_msg)
-        
-        
-        
+        MotorCommandArray_msg = MotorCommandArray()
+        MotorCommandArray_msg.header.stamp = self.get_clock().now().to_msg()
+        joints_position_ = np.array([desired_joint_pos[0], desired_joint_pos[1], desired_joint_pos[2], desired_joint_pos[3]]).flatten().tolist()
+        joints_velocity_ = np.zeros(12).tolist()
+        for i in range(12):
+            MotorCommandArray_msg.motors[i].q = joints_position_[i]
+            MotorCommandArray_msg.motors[i].dq = joints_velocity_[i]
+            MotorCommandArray_msg.motors[i].kp = Kp.tolist()[i]
+            MotorCommandArray_msg.motors[i].kd = Kd.tolist()[i]
+        self.publisher_control_data.publish(MotorCommandArray_msg)
         # Render the simulation -----------------------------------------------------------------------------------
         if USE_MUJOCO_RENDER:
             RENDER_FREQ = 30
