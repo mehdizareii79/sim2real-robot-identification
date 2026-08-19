@@ -1,0 +1,38 @@
+{
+  "robot": "fastaDog",
+  "dataset": "/home/mehdi/Fasta/GO2/sim2real-robot-identification/datasets/fastaDog/traj_0.pt",
+  "model_xml": "/home/mehdi/Fasta/GO2/sim2real-robot-identification/sysid_mujoco/generated/fastaDog/fastaDog_fixed_base_sysid.xml",
+  "num_samples": 4696,
+  "metrics": {
+    "rmse_mean": 0.02944502128902726,
+    "mae_mean": 0.027137006396663887,
+    "rmse_per_joint": {
+      "FL_hip_joint": 0.019190904963311675,
+      "FL_thigh_joint": 0.018565619205231275,
+      "FL_calf_joint": 0.03316238776682969,
+      "FR_hip_joint": 0.02062124737394478,
+      "FR_thigh_joint": 0.020348727042796538,
+      "FR_calf_joint": 0.0472544819677706,
+      "RL_hip_joint": 0.021033588867710805,
+      "RL_thigh_joint": 0.02313805853077796,
+      "RL_calf_joint": 0.0670539027370419,
+      "RR_hip_joint": 0.019779056986156344,
+      "RR_thigh_joint": 0.016673454868764127,
+      "RR_calf_joint": 0.046518825157991384
+    },
+    "mae_per_joint": {
+      "FL_hip_joint": 0.015917816319406666,
+      "FL_thigh_joint": 0.01707527268267416,
+      "FL_calf_joint": 0.031635993792310885,
+      "FR_hip_joint": 0.01840451714674272,
+      "FR_thigh_joint": 0.018777379217202173,
+      "FR_calf_joint": 0.04534882527671149,
+      "RL_hip_joint": 0.01821595942608647,
+      "RL_thigh_joint": 0.02138320849199394,
+      "RL_calf_joint": 0.06232139664450036,
+      "RR_hip_joint": 0.016479093694055216,
+      "RR_thigh_joint": 0.01536161117579913,
+      "RR_calf_joint": 0.04472300289248344
+    }
+  }
+}
