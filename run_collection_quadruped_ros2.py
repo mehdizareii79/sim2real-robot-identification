@@ -41,8 +41,8 @@ os.system("renice -n -21 -p " + str(pid))
 os.system("echo -20 > /proc/" + str(pid) + "/autogroup")
 #for real time, launch it with chrt -r 99 python3 run_controller.py
 
-USE_MUJOCO_RENDER = True
-USE_MUJOCO_SIMULATION = True
+USE_MUJOCO_RENDER = False
+USE_MUJOCO_SIMULATION = False
 
 
 CONTROL_FREQ = config.frequency_collection # Hz 
@@ -474,6 +474,7 @@ class Data_Collection_Node(Node):
         joints_position_ = np.array([desired_joint_pos[0], desired_joint_pos[1], desired_joint_pos[2], desired_joint_pos[3]]).flatten().tolist()
         joints_velocity_ = np.zeros(12).tolist()
         for i in range(12):
+            MotorCommandArray_msg.motors[i].mode = 1
             MotorCommandArray_msg.motors[i].q = joints_position_[i]
             MotorCommandArray_msg.motors[i].dq = joints_velocity_[i]
             MotorCommandArray_msg.motors[i].kp = Kp.tolist()[i]
